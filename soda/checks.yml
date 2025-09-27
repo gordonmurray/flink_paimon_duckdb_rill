@@ -1,0 +1,88 @@
+checks for paimon.default.events:
+  # Basic data quality checks
+  - row_count > 0:
+      name: "Table has data"
+
+  - schema:
+      name: "Schema validation"
+      fail:
+        when required columns missing:
+          - id
+          - ts
+          - event_type
+          - user_id
+          - value
+          - dt
+        when wrong column types:
+          id: bigint
+          ts: timestamp
+          event_type: varchar
+          user_id: bigint
+          value: double
+          dt: varchar
+
+  # Null checks
+  - missing_count(id) = 0:
+      name: "ID should never be null"
+
+  - missing_count(ts) = 0:
+      name: "Timestamp should never be null"
+
+  - missing_count(event_type) = 0:
+      name: "Event type should never be null"
+
+  - missing_count(user_id) = 0:
+      name: "User ID should never be null"
+
+  # Value validation
+  - invalid_count(value) = 0:
+      name: "Value should be positive"
+      valid min: 0
+      valid max: 1000
+
+  - invalid_count(user_id) = 0:
+      name: "User ID should be within expected range"
+      valid min: 1
+      valid max: 10000
+
+  # Business logic checks
+  - invalid_count(event_type) = 0:
+      name: "Event type should be valid"
+      valid values:
+        - login
+        - purchase
+        - view
+        - logout
+        - unknown
+
+  # Freshness checks
+  - freshness(ts) < 2h:
+      name: "Data should be fresh (within 2 hours)"
+
+  # Duplicates check
+  - duplicate_count(id, dt) = 0:
+      name: "No duplicate records for same ID and date"
+
+  # Distribution checks
+  - values in (event_type) must exist in (login, purchase, view, logout, unknown):
+      name: "Event types must be from allowed list"
+
+  # Anomaly detection
+  - anomaly detection for row_count:
+      name: "Row count anomaly detection"
+
+  - anomaly detection for avg(value):
+      name: "Average value anomaly detection"
+
+# Additional checks for data trends
+checks for paimon.default.events:
+  # Partition checks
+  - values in (dt) must be formatted like date:
+      name: "Date partition format validation"
+
+  # Recent data availability
+  - row_count > 0:
+      name: "Today's data exists"
+      filter: dt = DATE_FORMAT(CURRENT_DATE, 'yyyy-MM-dd')
+      warn:
+        when < 1

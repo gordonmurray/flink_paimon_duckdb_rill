@@ -1,0 +1,4 @@
+type: dashboard
+model: products_metrics
+title: Products Dashboard
+description: Real-time product analytics from Paimon CDC pipeline

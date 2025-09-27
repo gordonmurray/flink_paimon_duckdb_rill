@@ -1,0 +1,51 @@
+version: 1
+type: metrics_view
+model: paimon_products
+title: Products Analytics
+default_dimensions:
+  - name
+
+dimensions:
+  - column: id
+    name: id
+    label: Product ID
+    description: Unique product identifier
+  - column: name
+    name: name
+    label: Product Name
+    description: Name of the product
+  - column: price
+    name: price
+    label: Price
+    description: Product price
+
+measures:
+  - name: total_products
+    label: Total Products
+    expression: COUNT(DISTINCT id)
+    description: Total number of unique products
+    format_preset: humanize
+
+  - name: avg_price
+    label: Average Price
+    expression: AVG(price)
+    description: Average product price
+    format_preset: currency_usd
+
+  - name: total_revenue
+    label: Total Revenue
+    expression: SUM(price)
+    description: Sum of all product prices
+    format_preset: currency_usd
+
+  - name: min_price
+    label: Min Price
+    expression: MIN(price)
+    description: Lowest product price
+    format_preset: currency_usd
+
+  - name: max_price
+    label: Max Price
+    expression: MAX(price)
+    description: Highest product price
+    format_preset: currency_usd
